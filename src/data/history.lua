@@ -32,7 +32,6 @@ function History:rollback(project)
   c.n = 0
 end
 
--- Retorna true se a ação alterou algo
 function History:commit()
   local c = self.cur
   self.cur = nil

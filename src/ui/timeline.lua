@@ -1,4 +1,3 @@
--- Faixa de frames sob o canvas (só recebe toques quando aberta)
 local Buttons = require("src.ui.buttons")
 local Modals = require("src.ui.modals")
 local Frames = require("src.data.frames")

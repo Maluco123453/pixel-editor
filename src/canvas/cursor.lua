@@ -20,7 +20,6 @@ function Cursor:moveScreen(dx, dy, zoom, w, h)
   self.y = math.max(0, math.min(h - 0.001, self.y + dy / zoom))
 end
 
--- Contorno preto+branco no pixel alvo e quatro "braços" de mira com folga no centro
 function Cursor:draw(view, preview)
   local px, py = self:pixel()
   local sx, sy = view:toScreen(px, py)

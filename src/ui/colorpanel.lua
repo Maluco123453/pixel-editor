@@ -1,4 +1,3 @@
--- Paleta personalizada (usar/editar, salvar, carregar) e todas as cores recentes
 local Buttons = require("src.ui.buttons")
 local Modals = require("src.ui.modals")
 local NameDialog = require("src.ui.namedialog")

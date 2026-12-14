@@ -1,4 +1,3 @@
--- Editor: junta projeto, visão do canvas, cursor, ferramentas, widgets e entrada por toque
 local Screen = require("src.screen")
 local Project = require("src.data.project")
 local History = require("src.data.history")
@@ -22,7 +21,6 @@ local ViewDialog = require("src.ui.viewdialog")
 local Editor = {}
 Editor.__index = Editor
 
--- Layout em coordenadas lógicas (800x360)
 Editor.layout = {
   toolbar = { x = 4, y = 4, w = 56, h = 42, step = 44 },
   view = { x = 66, y = 4, w = 482, h = 352 },
@@ -107,9 +105,6 @@ function Editor.new()
   return self
 end
 
-----------------------------------------------------------------------
--- Projeto
-----------------------------------------------------------------------
 function Editor:setProject(p)
   self.drawing, self.activeTool = false, nil
   self.project = p
@@ -166,7 +161,6 @@ function Editor:save()
   end
 end
 
--- Abre o diálogo de nome (padrão = nome do projeto) e exporta para a pasta Downloads
 function Editor:openExportDialog()
   self:openModal(NameDialog.new(self, {
     title = "Exportar PNG para Downloads",
@@ -194,9 +188,6 @@ function Editor:exportPNG(name)
   return ok, info
 end
 
-----------------------------------------------------------------------
--- Estado: cor, ferramenta, ajustes
-----------------------------------------------------------------------
 function Editor:setColor(r, g, b, a)
   local c = self.color
   c.r, c.g, c.b, c.a = r, g, b, a or c.a
@@ -223,7 +214,6 @@ function Editor:packedColor()
   return Project.pack(c.r, c.g, c.b, c.a)
 end
 
--- Registra a cor usada nos recentes (primeiro = mais recente)
 function Editor:useColor()
   local c = self:packedColor()
   for i, v in ipairs(self.recents) do
@@ -291,9 +281,6 @@ function Editor:zoom(dir)
   self.view:ensureVisible(self.cursor.x, self.cursor.y)
 end
 
-----------------------------------------------------------------------
--- Cursor e desenho
-----------------------------------------------------------------------
 function Editor:moveCursor(dx, dy)
   local ox, oy = self.cursor:pixel()
   self.cursor:moveScreen(dx, dy, self.view.zoom, self.project.w, self.project.h)
@@ -325,9 +312,6 @@ function Editor:endDraw()
   if t and t.release then t.release(self) end
 end
 
-----------------------------------------------------------------------
--- Diálogos e avisos
-----------------------------------------------------------------------
 function Editor:openModal(m) self.modal = m end
 function Editor:closeModal() self.modal = nil end
 function Editor:openMenu() self:openModal(Modals.menu(self)) end
@@ -382,9 +366,7 @@ function Editor:keypressed(key)
   end
 end
 
-----------------------------------------------------------------------
 -- Entrada: cada toque pertence ao widget que o recebeu até ser solto
-----------------------------------------------------------------------
 function Editor:touchpressed(id, x, y)
   local entry = { lx = x, ly = y }
   if self.modal then
@@ -417,9 +399,6 @@ function Editor:touchreleased(id, x, y)
   e.w:release(id, x, y)
 end
 
-----------------------------------------------------------------------
--- Update / draw
-----------------------------------------------------------------------
 function Editor:update(dt)
   if self.modal and self.modal.update then self.modal:update(dt) end
   if self.toastTime > 0 then self.toastTime = self.toastTime - dt end
@@ -446,7 +425,6 @@ function Editor:drawStatus()
   end
 end
 
--- Prévia da forma e contorno da seleção (recortados pela área do canvas)
 function Editor:drawOverlay()
   local v, c = self.view, self.color
   local z = v.zoom
@@ -497,7 +475,7 @@ function Editor:draw()
   self:drawStatus()
 
   for _, w in ipairs(self.widgets) do w:draw() end
-  -- o cursor não pode sumir embaixo do botão Camadas
+  -- o cursor não pode sumir embaixo do botões sobre o canvas
   local cx, cy = self.view:toScreen(self.cursor.x, self.cursor.y)
   local v = self.view
   if (cx > v.x + v.w - 80 or cx < v.x + 80) and cy < v.y + 48 then self.cursor:draw(v) end

@@ -1,4 +1,3 @@
--- Conta-gotas: pega a cor do pixel sob o cursor e volta para a ferramenta anterior
 local Project = require("src.data.project")
 
 local Eye = { name = "eyedropper", label = "Conta-gotas", usesColor = false }

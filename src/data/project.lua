@@ -1,4 +1,3 @@
--- Dados do desenho: pixels empacotados (RGBA em um número) + ImageData/Image para render e PNG
 local Project = {}
 Project.__index = Project
 
@@ -97,7 +96,6 @@ function Project.over(r, g, b, a, c, opacity)
   return (sr * sa + r * k) / na, (sg * sa + g * k) / na, (sb * sa + b * k) / na, na
 end
 
--- Recalcula um pixel da imagem final (todas as camadas visíveis de um frame)
 function Project:compose(i, frame, target)
   local r, g, b, a = 0, 0, 0, 0
   for _, l in ipairs(self.layers) do
@@ -153,7 +151,6 @@ function Project:restore(s)
   self:composeAll()
 end
 
--- Envia as alterações para a GPU (uma vez por frame, só se mudou)
 function Project:refresh()
   if self.dirty then
     self.image:replacePixels(self.imageData)

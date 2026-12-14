@@ -1,4 +1,3 @@
--- Grade de pixels (só aparece com zoom >= 4; linha mais clara a cada 8 pixels)
 local Grid = {}
 
 function Grid.draw(view)

@@ -1,4 +1,3 @@
--- Seleção retangular e movimento da seleção (só na camada ativa)
 local Drawing = require("src.canvas.drawing")
 
 local Select = { name = "select", label = "Seleção", action = "SELECIONAR", readOnly = true }

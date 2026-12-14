@@ -1,4 +1,3 @@
--- Zoom direto e estilo do fundo de transparência
 local Buttons = require("src.ui.buttons")
 local Modals = require("src.ui.modals")
 local Canvas = require("src.canvas.canvas")

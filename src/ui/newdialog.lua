@@ -1,4 +1,3 @@
--- Novo projeto com largura/altura livres: teclado numérico próprio + predefinições
 local Buttons = require("src.ui.buttons")
 local Modals = require("src.ui.modals")
 local Project = require("src.data.project")
@@ -9,7 +8,7 @@ local PRESETS = { { 16, 16 }, { 32, 32 }, { 64, 64 }, { 32, 64 }, { 128, 64 }, {
 function NewDialog.new(ed)
   local m = Modals.newModal(ed, 100, 8, 600, 344, "Novo projeto personalizado")
   m.values = { tostring(ed.project.w), tostring(ed.project.h) }
-  m.field, m.fresh, m.warn = 1, true, nil -- fresh: o 1º dígito substitui o valor
+  m.field, m.fresh, m.warn = 1, true, nil
 
   function m:select(i) self.field, self.fresh = i, true end
   function m:add(d)

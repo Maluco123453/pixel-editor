@@ -1,4 +1,3 @@
--- Paleta, cor atual, botão RGB e histórico de cores recentes
 local Buttons = require("src.ui.buttons")
 local Project = require("src.data.project")
 
@@ -6,7 +5,7 @@ local Palette = {}
 Palette.__index = Palette
 
 Palette.MAX_RECENTS = 24
-local SHOWN = 6 -- as demais aparecem no painel "Paleta"
+local SHOWN = 6
 
 local function inside(c, x, y)
   return x >= c.x and x < c.x + c.w and y >= c.y and y < c.y + c.h
@@ -31,7 +30,6 @@ function Palette.new(ed, r)
   return self
 end
 
--- Cores da paleta/recentes valem no toque (resposta imediata)
 function Palette:press(id, x, y)
   if self.rgb:press(id, x, y) then return true end
   if inside(self.second, x, y) then self.ed:swapColors(); return true end

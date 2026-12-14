@@ -1,4 +1,3 @@
--- Ponto de entrada: só repassa eventos ao editor (toda a lógica fica em src/)
 local Screen = require("src.screen")
 local Editor = require("src.editor")
 
@@ -26,7 +25,6 @@ function love.resize()
   Screen.update()
 end
 
--- Toque (Android)
 function love.touchpressed(id, x, y)
   local lx, ly = Screen.toLogical(x, y)
   editor:touchpressed(id, lx, ly)
@@ -61,7 +59,6 @@ function love.mousereleased(x, y, button, istouch)
   editor:touchreleased("mouse", lx, ly)
 end
 
--- Texto digitado (teclado físico/desktop); o diálogo de nome também tem teclado próprio na tela
 function love.textinput(text)
   editor:textinput(text)
 end

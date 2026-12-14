@@ -1,9 +1,7 @@
--- Painéis de controle: barra de zoom/mover/grade, trackpad, botão de desenhar e toque no canvas
 local Buttons = require("src.ui.buttons")
 
 local Panels = {}
 
--- Barra de zoom / ajustar / mover / grade (um grupo de botões)
 function Panels.controlBar(ed, r)
   local function b(i, label, onTap, isActive)
     return Buttons.new({
@@ -24,9 +22,6 @@ local function inRect(r, x, y)
   return x >= r.x and x < r.x + r.w and y >= r.y and y < r.y + r.h
 end
 
-----------------------------------------------------------------------
--- Trackpad: arrastar move o fake cursor (ou a tela, no modo Mover)
-----------------------------------------------------------------------
 local Trackpad = {}
 Trackpad.__index = Trackpad
 
@@ -60,14 +55,12 @@ end
 function Trackpad:draw()
   local r, t = self.r, Buttons.theme
   local c = self.ed.panMode and t.pan or t.move
-  -- fundo escuro com o tom da função (ciano = cursor, âmbar = tela), bordas sutis
   love.graphics.setColor(c[1] * 0.16, c[2] * 0.16, c[3] * 0.20, 1)
   love.graphics.rectangle("fill", r.x, r.y, r.w, r.h, 8, 8)
   love.graphics.setColor(c[1], c[2], c[3], 0.10)
   love.graphics.setLineWidth(1)
   for gx = r.x + 25, r.x + r.w - 10, 25 do love.graphics.line(gx, r.y + 8, gx, r.y + r.h - 8) end
   for gy = r.y + 25, r.y + r.h - 10, 25 do love.graphics.line(r.x + 8, gy, r.x + r.w - 8, gy) end
-  -- ícone de mira no centro (indica "mover")
   local cx, cy = r.x + r.w / 2, r.y + r.h / 2
   love.graphics.setColor(c[1], c[2], c[3], 0.35)
   love.graphics.setLineWidth(2)
@@ -76,7 +69,6 @@ function Trackpad:draw()
   love.graphics.line(cx + 10, cy, cx + 28, cy)
   love.graphics.line(cx, cy - 28, cx, cy - 10)
   love.graphics.line(cx, cy + 10, cx, cy + 28)
-  -- borda
   love.graphics.setColor(c[1], c[2], c[3], self.id and 1 or 0.7)
   love.graphics.setLineWidth(self.id and 3 or 2)
   love.graphics.rectangle("line", r.x, r.y, r.w, r.h, 8, 8)
@@ -87,9 +79,6 @@ function Trackpad:draw()
     r.x, r.y + 6, r.w, "center")
 end
 
-----------------------------------------------------------------------
--- Botão de desenhar: age na posição do cursor; segure e mova o trackpad para traçar
-----------------------------------------------------------------------
 local DrawPad = {}
 DrawPad.__index = DrawPad
 
@@ -116,7 +105,6 @@ end
 
 function DrawPad:draw()
   local r, t = self.r, Buttons.theme
-  -- botão cheio e vivo (laranja), bem diferente do trackpad escuro com contorno
   love.graphics.setColor(self.id and t.actionDown or t.action)
   love.graphics.rectangle("fill", r.x, r.y, r.w, r.h, 14, 14)
   love.graphics.setColor(1, 1, 1, self.id and 1 or 0.55)
@@ -132,10 +120,8 @@ function DrawPad:draw()
   love.graphics.printf("age na posição do cursor", r.x, r.y + r.h / 2 + 6, r.w, "center")
 end
 
-----------------------------------------------------------------------
 -- Toque direto no canvas: 1 dedo = mover a visão; 2 dedos = pinça (zoom)
 -- (desenhar é sempre pelo cursor, então o dedo no canvas nunca pinta)
-----------------------------------------------------------------------
 local CanvasTouch = {}
 CanvasTouch.__index = CanvasTouch
 

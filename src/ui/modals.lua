@@ -1,4 +1,3 @@
--- Diálogos em tela cheia: menu, seletor RGB, lista de projetos e confirmação
 local Buttons = require("src.ui.buttons")
 local Project = require("src.data.project")
 
@@ -50,9 +49,6 @@ function Modal:draw()
   self.group:draw()
 end
 
-----------------------------------------------------------------------
--- Confirmação (Sim / Não)
-----------------------------------------------------------------------
 function Modals.confirm(ed, message, onYes)
   local m = newModal(ed, 170, 100, 460, 160, "Confirmar")
   m.group = Buttons.group({
@@ -66,9 +62,6 @@ function Modals.confirm(ed, message, onYes)
   return m
 end
 
-----------------------------------------------------------------------
--- Menu: novo / salvar / carregar / exportar / ajustes
-----------------------------------------------------------------------
 function Modals.menu(ed)
   local m = newModal(ed, 120, 40, 560, 306, function()
     return string.format("Menu - %s (%dx%d)", ed.project.name, ed.project.w, ed.project.h)
@@ -95,9 +88,6 @@ function Modals.menu(ed)
   return m
 end
 
-----------------------------------------------------------------------
--- Formas e seleção
-----------------------------------------------------------------------
 function Modals.toolPicker(ed)
   local m = newModal(ed, 120, 40, 560, 240, "Formas e seleção")
   m.dismissOutside = true
@@ -117,9 +107,6 @@ function Modals.toolPicker(ed)
   return m
 end
 
-----------------------------------------------------------------------
--- Lista de projetos salvos (paginada)
-----------------------------------------------------------------------
 function Modals.loadList(ed)
   local PER = 4
   local m = newModal(ed, 120, 16, 560, 328, "Carregar projeto")
@@ -163,9 +150,6 @@ function Modals.loadList(ed)
   return m
 end
 
-----------------------------------------------------------------------
--- Seletor de cor RGB (3 sliders grandes + botões de ajuste fino)
-----------------------------------------------------------------------
 function Modals.colorPicker(ed)
   local SL_X, SL_W = 170, 320
   local ROWS = { 64, 124, 184, 226 }
@@ -246,6 +230,6 @@ function Modals.colorPicker(ed)
   return m
 end
 
-Modals.newModal = newModal -- reutilizado por outros diálogos (ex.: namedialog)
+Modals.newModal = newModal
 
 return Modals

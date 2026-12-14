@@ -1,4 +1,3 @@
--- Resolução lógica fixa (800x360) escalada para a janela, sem distorção
 local Screen = { W = 800, H = 360, scale = 1, ox = 0, oy = 0 }
 
 function Screen.update()

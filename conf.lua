@@ -1,4 +1,3 @@
--- Configuração do LÖVE 2D 11.5
 function love.conf(t)
   t.identity = "pixel-editor"          -- pasta de save (projetos e PNGs)
   t.version = "11.5"
@@ -8,7 +7,7 @@ function love.conf(t)
   t.window.title = "Pixel Art Editor"
   t.window.width = 800
   t.window.height = 360
-  t.window.resizable = false
+  t.window.resizable = true
   t.window.vsync = 1
   t.window.highdpi = false
 

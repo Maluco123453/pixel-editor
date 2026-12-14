@@ -56,7 +56,7 @@ local function ellipse(fill)
       local a, z = span(y)
       local ua, uz = span(y - 1)
       local da, dz = span(y + 1)
-      local ia, iz = 1, 0 -- miolo (vazio)
+      local ia, iz = 1, 0
       if not fill and ua and da then ia, iz = math.max(a + 1, ua, da), math.min(z - 1, uz, dz) end
       if ia > iz then add(out, a, z, y)
       else add(out, a, ia - 1, y); add(out, iz + 1, z, y) end

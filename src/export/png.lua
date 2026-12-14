@@ -1,11 +1,9 @@
--- Codifica o desenho em PNG (RGBA, preserva transparência) e entrega para a pasta Downloads
 local Names = require("src.export.names")
 local Downloads = require("src.export.downloads")
 
 local PNG = {}
 local SIGNATURE = "\137PNG\r\n\26\n"
 
--- Bytes do PNG em memória (nada é gravado aqui)
 function PNG.encode(project)
   local data = project.imageData:encode("png")
   return data:getString()

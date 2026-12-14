@@ -1,4 +1,3 @@
--- Prévia animada: tocar/pausar, passo a passo e FPS
 local Buttons = require("src.ui.buttons")
 local Modals = require("src.ui.modals")
 

@@ -17,7 +17,6 @@ local function send(j, filename, mime, bytes)
   if resolver == nil then error("getContentResolver devolveu null", 0) end
   local resolverCls = j:classOf(resolver)
 
-  -- ContentValues com nome, tipo e pasta de destino
   local cvCls = j:findClass("android/content/ContentValues")
   local cv = j:newObject(cvCls, j:method(cvCls, "<init>", "()V"))
   local put = j:method(cvCls, "put", "(Ljava/lang/String;Ljava/lang/String;)V")

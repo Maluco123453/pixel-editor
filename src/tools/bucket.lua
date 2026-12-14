@@ -1,4 +1,3 @@
--- Balde: preenchimento por vizinhança (4 direções), com tolerância de cor opcional
 local Drawing = require("src.canvas.drawing")
 local Project = require("src.data.project")
 

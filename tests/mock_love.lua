@@ -1,5 +1,4 @@
--- Simulação mínima da API do LÖVE para testar a lógica fora do LÖVE
-local fs = {}   -- sistema de arquivos em memória
+local fs = {}
 local function noop() end
 local function font(size)
   local f = { size = size }

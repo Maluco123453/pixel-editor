@@ -1,4 +1,3 @@
--- Barra lateral esquerda: ferramentas, desfazer/refazer e menu
 local Buttons = require("src.ui.buttons")
 
 local Toolbar = {}

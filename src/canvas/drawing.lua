@@ -1,4 +1,3 @@
--- Operações de pixel compartilhadas pelas ferramentas (tudo registrado no histórico)
 local Drawing = {}
 
 function Drawing.begin(ed)
@@ -39,7 +38,6 @@ function Drawing.commit(ed)
   if ed.history:commit() then ed.modified = true end
 end
 
--- Fábrica de ferramentas de traço (lápis e borracha só diferem na cor)
 function Drawing.strokeTool(def)
   local t = { name = def.name, label = def.label, usesColor = def.usesColor }
   function t.press(ed, x, y)

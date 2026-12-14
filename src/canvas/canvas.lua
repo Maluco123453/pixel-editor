@@ -1,4 +1,3 @@
--- Visão do desenho: zoom, pan, centralização e render sem suavização
 local Zoom = require("src.canvas.zoom")
 local Grid = require("src.canvas.grid")
 local Screen = require("src.screen")
@@ -30,7 +29,6 @@ function Canvas:setProject(p)
   self:fit()
 end
 
--- fundo que mostra a transparência (uma textura do tamanho do desenho)
 function Canvas:makeChecker()
   local p, s = self.project, Canvas.BACKGROUNDS[self.background]
   local d = love.image.newImageData(p.w, p.h)
@@ -50,7 +48,6 @@ function Canvas:cycleBackground()
   self:makeChecker()
 end
 
--- Centraliza o eixo se a imagem cabe; senão limita o deslocamento
 function Canvas:clamp()
   local p = self.project
   local iw, ih = p.w * self.zoom, p.h * self.zoom
@@ -107,7 +104,6 @@ function Canvas:toScreen(ix, iy)
   return self.x + self.ox + ix * self.zoom, self.y + self.oy + iy * self.zoom
 end
 
--- Rola a visão para o ponto da imagem não sair da área visível
 function Canvas:ensureVisible(ix, iy)
   local m = 28
   local cx, cy = self.ox + ix * self.zoom, self.oy + iy * self.zoom

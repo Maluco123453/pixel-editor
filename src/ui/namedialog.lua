@@ -1,4 +1,3 @@
--- Diálogo para digitar um nome de arquivo com teclado próprio (sem depender do teclado do sistema)
 local Buttons = require("src.ui.buttons")
 local Modals = require("src.ui.modals")
 local Names = require("src.export.names")
@@ -40,7 +39,7 @@ function NameDialog.new(ed, opts)
       label = label, onTap = onTap, isActive = isActive })
   end
   for r, s in ipairs(ROWS) do
-    local off = (r == 4) and 1 or 0 -- última linha: Aa à esquerda, Apagar à direita
+    local off = (r == 4) and 1 or 0
     for c = 1, #s do
       local ch = s:sub(c, c)
       key(c - 1 + off, r - 1,

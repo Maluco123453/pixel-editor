@@ -1,4 +1,3 @@
--- Painel de camadas: lista (topo primeiro), ações e prévia da composição
 local Buttons = require("src.ui.buttons")
 local Modals = require("src.ui.modals")
 local NameDialog = require("src.ui.namedialog")

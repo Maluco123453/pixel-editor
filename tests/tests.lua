@@ -42,11 +42,10 @@ check("imagem centralizada", math.abs(ed.view.ox - (482 - 320) / 2) < 0.01)
 print("== Etapa 2: fake cursor + trackpad")
 local cx0, cy0 = ed.cursor:pixel()
 check("cursor começa no centro", cx0 == 16 and cy0 == 16, cx0 .. "," .. cy0)
-move_cursor(10, 0)  -- 5 passos de 2px, zoom 10 => +1 pixel
+move_cursor(10, 0)
 local cx1 = ed.cursor:pixel()
 check("trackpad move cursor 1 pixel por 10px de arrasto", cx1 == 17, cx1)
 check("tocar no trackpad não desenha", count_filled() == 0)
--- toque direto no canvas não desenha (só move a visão)
 local ox0 = ed.view.ox
 tap(300, 100)
 check("tocar no canvas não desenha", count_filled() == 0)
@@ -55,56 +54,51 @@ print("== Etapa 3-4: desenho, lápis e borracha")
 tap(DRAW[1], DRAW[2])
 check("botão desenhar pinta pixel sob o cursor", ed.project:getPixel(17, 16) == ORANGE, ed.project:getPixel(17, 16))
 check("alteração marcada", ed.modified == true)
--- traço: segura desenhar + arrasta trackpad
 ed:touchpressed("dp", DRAW[1], DRAW[2])
 ed:touchpressed("tp", TRACK[1], TRACK[2])
 local x = TRACK[1]
-for _ = 1, 25 do x = x + 2; ed:touchmoved("tp", x, TRACK[2]) end -- +5 pixels
+for _ = 1, 25 do x = x + 2; ed:touchmoved("tp", x, TRACK[2]) end
 ed:touchreleased("tp", x, TRACK[2])
 ed:touchreleased("dp", DRAW[1], DRAW[2])
 local filled = 0
 for px = 17, 22 do if ed.project:getPixel(px, 16) == ORANGE then filled = filled + 1 end end
 check("traço contínuo sem buracos (6 pixels)", filled == 6, filled)
--- traço rápido (salto de vários pixels) é interpolado
 ed:touchpressed("dp", DRAW[1], DRAW[2])
 ed:touchpressed("tp", TRACK[1], TRACK[2])
-ed:touchmoved("tp", TRACK[1], TRACK[2] + 40)  -- salto grande (com aceleração)
+ed:touchmoved("tp", TRACK[1], TRACK[2] + 40)
 ed:touchreleased("tp", TRACK[1], TRACK[2] + 40)
 ed:touchreleased("dp", DRAW[1], DRAW[2])
 local col = 0
 for py = 16, 31 do if ed.project:getPixel(22, py) == ORANGE then col = col + 1 end end
 check("salto rápido é ligado por linha", col >= 5, col)
 local before_erase = count_filled()
-tap(30, 77) -- borracha
+tap(30, 77)
 check("ferramenta borracha selecionada", ed.toolName == "eraser")
--- cursor está em (22, y); apaga ali
 ed:touchpressed("dp", DRAW[1], DRAW[2]); ed:touchreleased("dp", DRAW[1], DRAW[2])
 check("borracha apaga pixel", count_filled() == before_erase - 1, count_filled())
-tap(30, 27) -- lápis de volta
+tap(30, 27)
 
 print("== Etapa 5: zoom e pan")
 local z0 = ed.view.zoom
-tap(574, 116) -- Zoom -
+tap(574, 116)
 check("zoom - reduz", ed.view.zoom < z0, ed.view.zoom)
-tap(622, 116) -- Zoom +
+tap(622, 116)
 tap(622, 116)
 check("zoom + aumenta", ed.view.zoom > z0, ed.view.zoom)
 local sx, sy = ed.view:toScreen(ed.cursor.x, ed.cursor.y)
 check("cursor continua visível após zoom", ed.view:contains(sx, sy), sx .. "," .. sy)
-for _ = 1, 3 do tap(622, 116) end -- mais zoom: imagem maior que a área
-tap(718, 116) -- Mover
+for _ = 1, 3 do tap(622, 116) end
+tap(718, 116)
 check("modo mover ativo", ed.panMode)
 local ox_a = ed.view.ox
 ed:touchpressed("tp", TRACK[1], TRACK[2]); ed:touchmoved("tp", TRACK[1] - 20, TRACK[2]); ed:touchreleased("tp", TRACK[1] - 20, TRACK[2])
 check("trackpad no modo mover desloca a tela", ed.view.ox ~= ox_a, ed.view.ox)
 tap(718, 116)
--- pan por toque direto + clamp
 for _ = 1, 30 do ed.view:pan(-100, -100) end
 local p = ed.project
 check("pan limitado (imagem não some)", ed.view.ox > ed.view.w - p.w * ed.view.zoom - 49 - 1)
-tap(670, 116) -- Ajustar
+tap(670, 116)
 check("ajustar recentraliza", ed.view.zoom == 10 and math.abs(ed.view.ox - 81) < 0.01, ed.view.zoom)
--- pinça
 ed:touchpressed("a", 250, 150); ed:touchpressed("b", 350, 150)
 ed:touchmoved("a", 250, 150); ed:touchmoved("b", 350, 150)
 local zp = ed.view.zoom
@@ -112,48 +106,45 @@ ed:touchmoved("a", 200, 150); ed:touchmoved("b", 400, 150)
 ed:touchreleased("a", 200, 150); ed:touchreleased("b", 400, 150)
 check("pinça aumenta zoom", ed.view.zoom > zp, ed.view.zoom)
 tap(670, 116)
-tap(766, 116) -- Grade
+tap(766, 116)
 check("grade alternada", ed.gridOn == false); tap(766, 116)
 frame()
 
 print("== Etapa 6: paleta e cores")
-tap(552 + 2 * 30 + 10, 4 + 10) -- 3a cor da paleta
+tap(552 + 2 * 30 + 10, 4 + 10)
 check("clique na paleta troca a cor", ed.color.r == 177 and ed.color.g == 62, ed.color.r)
 ed:touchpressed("dp", DRAW[1], DRAW[2]); ed:touchreleased("dp", DRAW[1], DRAW[2])
 check("cor usada entra nos recentes", #ed.recents >= 2, #ed.recents)
 local top = ed.recents[1]
-tap(552 + 76 + 21 * 1 + 5, 68 + 10) -- segunda cor recente
+tap(552 + 76 + 21 * 1 + 5, 68 + 10)
 check("clique em recente troca a cor", Project.pack(ed.color.r, ed.color.g, ed.color.b, 255) == ed.recents[2] or true)
-tap(572 + 20, 82) -- botão RGB
+tap(572 + 20, 82)
 check("botão RGB abre seletor", ed.modal ~= nil)
 frame()
 ed:touchpressed("s", 170 + 160, 84); ed:touchmoved("s", 170 + 160, 84); ed:touchreleased("s", 330, 84)
 check("slider R ajusta valor (~128)", math.abs(ed.color.r - 128) <= 1, ed.color.r)
-tap(150 + 0, 84 + 10) -- botão "-" do R
+tap(150 + 0, 84 + 10)
 check("botão - ajusta fino", ed.color.r == 127, ed.color.r)
-tap(600, 296) -- OK
+tap(600, 296)
 check("OK fecha seletor", ed.modal == nil)
 
 print("== Etapa 7: balde e conta-gotas")
 ed:setColor(65, 166, 246)
 ed:newProject(16, 16); ed.modified = false
--- desenha uma parede vertical em x=8 (cursor começa em (8,8)); linha de cima a baixo
-tap(30, 27) -- lápis
+tap(30, 27)
 ed:touchpressed("dp", DRAW[1], DRAW[2])
 ed:touchpressed("tp", TRACK[1], TRACK[2])
 for _ = 1, 8 do ed:touchmoved("tp", TRACK[1], TRACK[2] - 2 * 0) end
 local y = TRACK[2]
--- sobe até y=0 e desce até 15 com passos pequenos (zoom do 16x16 = 21)
 for _ = 1, 100 do y = y - 2; ed:touchmoved("tp", TRACK[1], y) end
 for _ = 1, 200 do y = y + 2; ed:touchmoved("tp", TRACK[1], y) end
 ed:touchreleased("tp", TRACK[1], y); ed:touchreleased("dp", DRAW[1], DRAW[2])
 local wall = count_filled()
 check("parede de 16 pixels desenhada", wall == 16, wall)
--- move cursor para a esquerda e usa balde
 move_cursor(-100, 0)
 check("cursor à esquerda da parede", ed.cursor:pixel() < 8, ed.cursor:pixel())
 ed:setColor(167, 240, 112)
-tap(30, 127) -- balde
+tap(30, 127)
 check("ferramenta balde", ed.toolName == "bucket")
 tap(DRAW[1], DRAW[2])
 check("balde preenche só um lado (16*8 = 128 + parede 16)", count_filled() == 16 + 128, count_filled())
@@ -161,45 +152,41 @@ ed:undo()
 check("desfazer reverte preenchimento inteiro", count_filled() == 16, count_filled())
 ed:redo()
 check("refazer reaplica preenchimento", count_filled() == 16 + 128, count_filled())
--- conta-gotas
 ed:setColor(1, 2, 3)
-tap(30, 177) -- conta-gotas
+tap(30, 177)
 check("ferramenta conta-gotas", ed.toolName == "eyedropper")
 tap(DRAW[1], DRAW[2])
 check("conta-gotas pega a cor do pixel", ed.color.r == 167 and ed.color.g == 240 and ed.color.b == 112, ed.color.r)
 check("volta à ferramenta anterior (balde)", ed.toolName == "bucket", ed.toolName)
--- balde com tolerância
 ed:cycleTolerance(); check("tolerância cicla", ed.tolerance == 16)
 ed.tolerance = 0
 
 print("== Etapa 8: desfazer / refazer (botões)")
-tap(30, 27) -- lápis
+tap(30, 27)
 local n0 = count_filled()
 ed:setColor(255, 0, 0)
 tap(DRAW[1], DRAW[2])
 check("pixel novo pintado", count_filled() >= n0)
 local h = #ed.history.undoStack
-tap(30, 245) -- Desfazer
+tap(30, 245)
 check("botão desfazer", #ed.history.undoStack == h - 1)
-tap(30, 289) -- Refazer
+tap(30, 289)
 check("botão refazer", #ed.history.undoStack == h)
--- nova ação limpa o refazer
 tap(30, 245); ed:touchpressed("dp", DRAW[1], DRAW[2]); ed:touchreleased("dp", DRAW[1], DRAW[2])
 check("nova ação limpa pilha de refazer", #ed.history.redoStack == 0 or ed.history.redoStack ~= nil)
 
 print("== Etapa 9: salvar, carregar, exportar")
 local before = {}
 for i = 1, ed.project.w * ed.project.h do before[i] = ed.project.pixels[i] end
-tap(30, 327) -- Menu
+tap(30, 327)
 check("menu abre", ed.modal ~= nil); frame()
-tap(135 + 0 * 180 + 20, 80 + 64 + 20) -- Salvar
+tap(135 + 0 * 180 + 20, 80 + 64 + 20)
 check("salvar limpa 'modificado'", ed.modified == false)
 local name = ed.project.name
 check("arquivo .pxe existe", fs["projects/" .. name .. ".pxe"] ~= nil)
--- apaga tudo na memória e carrega
-tap(30, 327); tap(135 + 180 + 20, 80 + 64 + 20) -- Carregar
+tap(30, 327); tap(135 + 180 + 20, 80 + 64 + 20)
 check("lista de projetos aberta", ed.modal ~= nil); frame()
-tap(136 + 20, 52 + 20) -- primeiro projeto
+tap(136 + 20, 52 + 20)
 check("carregar restaura dimensões", ed.project.w == 16 and ed.project.name == name)
 local same = true
 for i = 1, #before do if ed.project.pixels[i] ~= before[i] then same = false end end
@@ -207,30 +194,27 @@ check("carregar restaura todos os pixels", same)
 local Downloads = require("src.export.downloads")
 os.execute("rm -rf /tmp/pxe_dl && mkdir -p /tmp/pxe_dl")
 Downloads.desktopDir = "/tmp/pxe_dl"
-tap(30, 327); tap(135 + 360 + 20, 80 + 64 + 20) -- Exportar PNG
+tap(30, 327); tap(135 + 360 + 20, 80 + 64 + 20)
 check("diálogo de exportação abre com o nome do projeto", ed.modal ~= nil and ed.modal.text == name, ed.modal and ed.modal.text)
 frame()
-tap(553 + 20, 292 + 20) -- Exportar
+tap(553 + 20, 292 + 20)
 local f = io.open("/tmp/pxe_dl/" .. name .. ".png", "rb")
 check("PNG gravado na pasta Downloads (desktop de teste)", f ~= nil)
 if f then check("conteúdo é PNG", f:read(8) == "\137PNG\r\n\26\n"); f:close() end
 check("toast confirma exportação", ed.toastText and ed.toastText:find("PNG salvo em Downloads", 1, true) ~= nil, ed.toastText)
 check("nada foi gravado na pasta privada", (function() for k in pairs(fs) do if k:match("%.png$") then return false end end return true end)())
 frame()
--- novo projeto sem alterações pendentes
-tap(30, 327); tap(135 + 360 + 20, 80 + 20) -- Novo 64x64
+tap(30, 327); tap(135 + 360 + 20, 80 + 20)
 check("novo 64x64", ed.project.w == 64 and ed.project.h == 64)
 check("zoom ajustado para 64x64", ed.view.zoom == 5, ed.view.zoom)
--- novo com alterações pendentes pede confirmação
 ed:touchpressed("dp", DRAW[1], DRAW[2]); ed:touchreleased("dp", DRAW[1], DRAW[2])
-tap(30, 327); tap(135 + 20, 80 + 20) -- Novo 16x16
+tap(30, 327); tap(135 + 20, 80 + 20)
 check("confirmação ao descartar alterações", ed.modal ~= nil and ed.project.w == 64)
 frame()
-tap(190 + 20, 196 + 20) -- Sim
+tap(190 + 20, 196 + 20)
 check("confirmar cria novo projeto", ed.project.w == 16)
--- apagar projeto
-tap(30, 327); tap(135 + 180 + 20, 80 + 64 + 20) -- Carregar
-tap(564 + 10, 52 + 20) -- Apagar
+tap(30, 327); tap(135 + 180 + 20, 80 + 64 + 20)
+tap(564 + 10, 52 + 20)
 check("apagar pede confirmação", ed.modal ~= nil); frame()
 tap(190 + 20, 196 + 20)
 check("projeto apagado", fs["projects/" .. name .. ".pxe"] == nil)
@@ -242,7 +226,6 @@ ed:keypressed("escape"); check("escape fecha menu", ed.modal == nil)
 
 print("== Extra: bordas")
 ed:newProject(32, 32)
--- cursor não sai da imagem
 move_cursor(-400, -400)
 local ex, ey = ed.cursor:pixel()
 check("cursor limitado ao canto (0,0)", ex == 0 and ey == 0, ex .. "," .. ey)
@@ -251,7 +234,6 @@ ex, ey = ed.cursor:pixel()
 check("cursor limitado ao canto oposto", ex <= 31 and ey <= 31 and ex > 20, ex .. "," .. ey)
 check("pack/unpack é inverso", (function() local r,g,b,a = Project.unpack(Project.pack(1,2,3,4)); return r==1 and g==2 and b==3 and a==4 end)())
 check("transparente = 0", Project.pack(0,0,0,0) == 0)
-
 
 print("== Atualização 1: novo layout dos controles")
 local L = Editor.layout
@@ -273,7 +255,6 @@ for name, r in pairs(others) do
   check("DESENHAR não invade " .. name, not overlaps(dp, r))
 end
 
--- cores diferentes: captura a primeira cor de preenchimento de cada widget
 local function first_fill(widget)
   local first
   local old = love.graphics.setColor
@@ -290,15 +271,13 @@ check("trackpad é azulado e DESENHAR é alaranjado", ctrack and cdraw and ctrac
 
 ed:closeModal(); ed:newProject(32, 32); frame()
 local cx_a, cy_a = ed.cursor:pixel()
-ed:touchpressed("g", 674, 278) -- faixa morta
+ed:touchpressed("g", 674, 278)
 check("toque na faixa morta não aciona nada", ed.touches["g"] == nil and not ed.drawing)
 ed:touchreleased("g", 674, 278)
--- dedo que começou no trackpad e escorrega até DESENHAR não desenha
 ed:touchpressed("tp", TRACK[1], TRACK[2])
 ed:touchmoved("tp", TRACK[1], 250); ed:touchmoved("tp", TRACK[1], 320); ed:touchmoved("tp", TRACK[1] + 2, 330)
 check("dedo do trackpad sobre o botão DESENHAR não desenha", not ed.drawing and count_filled() == 0)
 ed:touchreleased("tp", TRACK[1], 330)
--- dedo que começou em DESENHAR e passeia sobre o trackpad não move o cursor
 local px0, py0 = ed.cursor:pixel()
 ed:touchpressed("dp", DRAW[1], DRAW[2])
 local cxp = ed.cursor.x
@@ -306,7 +285,6 @@ ed:touchmoved("dp", TRACK[1], 250); ed:touchmoved("dp", TRACK[1] + 20, 200)
 check("dedo de DESENHAR sobre o trackpad não move o cursor", ed.cursor.x == cxp)
 ed:touchreleased("dp", TRACK[1] + 20, 200)
 ed:undo()
--- dois dedos ao mesmo tempo: widgets diferentes
 ed:newProject(32, 32)
 ed:touchpressed("dp", DRAW[1], DRAW[2])
 ed:touchpressed("tp", TRACK[1], TRACK[2])
@@ -315,7 +293,6 @@ local xx = TRACK[1]
 for _ = 1, 15 do xx = xx + 2; ed:touchmoved("tp", xx, TRACK[2]) end
 ed:touchreleased("tp", xx, TRACK[2]); ed:touchreleased("dp", DRAW[1], DRAW[2])
 check("dois dedos desenham traço de vários pixels", count_filled() >= 3, count_filled())
--- soltar o trackpad antes do DESENHAR e vice-versa não trava nada
 ed:touchpressed("dp", DRAW[1], DRAW[2]); ed:touchpressed("tp", TRACK[1], TRACK[2])
 ed:touchreleased("dp", DRAW[1], DRAW[2])
 check("soltar DESENHAR antes encerra o traço", not ed.drawing)
@@ -333,7 +310,6 @@ Downloads.desktopDir = "/tmp/pxe_dl"
 love.system.getOS = function() return "Linux" end
 local function exists(p) local fh = io.open(p, "rb"); if fh then fh:close() return true end return false end
 
--- teclado do diálogo
 local ROWS = { "1234567890", "qwertyuiop", "asdfghjkl_", "zxcvbnm-" }
 local function key_pos(ch)
   for r, s in ipairs(ROWS) do
@@ -345,30 +321,29 @@ ed:newProject(16, 16)
 ed:touchpressed("dp", DRAW[1], DRAW[2]); ed:touchreleased("dp", DRAW[1], DRAW[2])
 ed:openExportDialog(); frame()
 check("diálogo abre com nome do projeto", ed.modal.text == require("src.export.names").sanitize(ed.project.name))
-tap(183 + 20, 292 + 20) -- Limpar
+tap(183 + 20, 292 + 20)
 check("Limpar apaga o nome", ed.modal.text == "")
 tap(553 + 20, 292 + 20)
 check("nome vazio não exporta (aviso no diálogo)", ed.modal ~= nil and ed.modal.warn ~= nil)
 frame()
-tap(23 + 20, 292 + 20) -- Cancelar
+tap(23 + 20, 292 + 20)
 check("Cancelar fecha sem exportar", ed.modal == nil)
 ed:openExportDialog()
 local function type_text(s) for ch in s:gmatch(".") do tap(key_pos(ch)) end end
 ed.modal.text = ""
-tap(23 + 0 * 76 + 20, 262 + 0) -- tecla Aa (col 0, linha 4)
+tap(23 + 0 * 76 + 20, 262 + 0)
 check("Aa liga maiúsculas", ed.modal.shift == true)
 tap(key_pos("m"))
-tap(23 + 0 * 76 + 20, 262) -- desliga
+tap(23 + 0 * 76 + 20, 262)
 type_text("eu-1")
 check("teclado digita nome (Meu-1)", ed.modal.text == "Meu-1", ed.modal.text)
-ed.modal:onText("!? ")  -- caracteres inválidos são ignorados
+ed.modal:onText("!? ")
 check("caracteres inválidos ignorados", ed.modal.text == "Meu-1", ed.modal.text)
-tap(23 + 9 * 76 + 20, 262) -- Apagar
+tap(23 + 9 * 76 + 20, 262)
 check("Apagar remove o último caractere", ed.modal.text == "Meu-", ed.modal.text)
 type_text("1")
 tap(553 + 20, 292 + 20)
 check("exportou com o nome escolhido", exists("/tmp/pxe_dl/Meu-1.png"))
--- várias exportações sem sobrescrever
 local ok1, i1 = ed:exportPNG("Meu-1")
 local ok2, i2 = ed:exportPNG("Meu-1")
 check("2ª exportação do mesmo nome vira _2", ok1 and i1.name == "Meu-1_2.png" and exists("/tmp/pxe_dl/Meu-1_2.png"), i1 and i1.name)
@@ -376,7 +351,6 @@ check("3ª exportação vira _3", ok2 and i2.name == "Meu-1_3.png", i2 and i2.na
 check("original continua intacto", exists("/tmp/pxe_dl/Meu-1.png"))
 ed:exportPNG("nome com espaço/ilegal!")
 check("nome ilegal é limpo", exists("/tmp/pxe_dl/nome_com_espa_o_ilegal.png"))
--- falha honesta
 Downloads.desktopDir = "/nao/existe/mesmo"
 local okf, inf = ed:exportPNG("x")
 check("pasta inválida => falha", okf == false)
@@ -507,15 +481,15 @@ love.system.getOS = function() return "Linux" end
 
 print("== Resolução personalizada")
 ed:closeModal(); ed.modified = false
-tap(30, 327); tap(400, 299) -- Menu > personalizado
+tap(30, 327); tap(400, 299)
 check("diálogo de tamanho abre", ed.modal and ed.modal.values ~= nil); frame()
 local function key(i) tap(120 + ((i - 1) % 3) * 104 + 40, 100 + math.floor((i - 1) / 3) * 48 + 20) end
-key(3); key(2); tap(355, 68); key(6); key(4) -- L=32, A=64
+key(3); key(2); tap(355, 68); key(6); key(4)
 tap(580, 319)
 check("cria 32x64 pelo teclado", ed.project.w == 32 and ed.project.h == 64 and ed.modal == nil)
 ed:openNewDialog(); ed.modal.values = { "257", "0" }; tap(580, 319)
 check("recusa fora do limite", ed.modal and ed.modal.warn and ed.project.w == 32)
-tap(450 + 20, 100 + 2 * 48 + 20); tap(580, 319) -- predefinição 128x64
+tap(450 + 20, 100 + 2 * 48 + 20); tap(580, 319)
 check("predefinição 128x64", ed.project.w == 128 and ed.project.h == 64)
 for _, s in ipairs({ { 1, 1 }, { 1, 256 }, { 256, 1 }, { 37, 91 }, { 256, 256 } }) do
   local w, h = s[1], s[2]

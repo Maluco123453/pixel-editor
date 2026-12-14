@@ -1,4 +1,3 @@
--- Botões de toque e grupos de botões (um grupo já é um "widget": press/move/release/draw)
 local Buttons = {}
 
 Buttons.theme = {
@@ -11,16 +10,15 @@ Buttons.theme = {
   border = { 0.34, 0.37, 0.48 },
   text = { 0.93, 0.95, 0.98 },
   textDim = { 0.55, 0.60, 0.72 },
-  move = { 0.25, 0.78, 0.92 },       -- ciano: tudo que MOVE (trackpad / cursor)
-  pan = { 0.95, 0.75, 0.25 },        -- âmbar: trackpad no modo "mover tela"
-  action = { 0.93, 0.42, 0.16 },     -- laranja: tudo que DESENHA
+  move = { 0.25, 0.78, 0.92 },
+  pan = { 0.95, 0.75, 0.25 },
+  action = { 0.93, 0.42, 0.16 },
   actionDown = { 1.00, 0.64, 0.30 },
 }
 
 local Button = {}
 Button.__index = Button
 
--- def: x, y, w, h, label (texto ou função), onTap, isActive(), isEnabled()
 function Buttons.new(def)
   local b = setmetatable({}, Button)
   for k, v in pairs(def) do b[k] = v end
@@ -83,7 +81,6 @@ function Group:move(id, x, y)
   if b then b.pressed = b:contains(x, y) end
 end
 
--- O toque só vale se o dedo for solto dentro do botão
 function Group:release(id, x, y)
   local b = self.held[id]
   if not b then return end

@@ -1,4 +1,3 @@
--- Paletas de 16 cores em arquivos de texto ("r g b" por linha)
 local Palettes = {}
 local DIR, CURRENT = "palettes", "paleta_atual.txt"
 

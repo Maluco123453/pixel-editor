@@ -1,4 +1,3 @@
--- Nomes de arquivo: limpeza e geração de nomes que não colidem
 local Names = {}
 
 -- Mantém só letras/números/_/- (seguro em qualquer sistema de arquivos)
