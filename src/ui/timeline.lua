@@ -1,3 +1,4 @@
+local T = require("src.i18n")
 local Buttons = require("src.ui.buttons")
 local Modals = require("src.ui.modals")
 local Frames = require("src.data.frames")
@@ -22,14 +23,14 @@ function Timeline.new(ed)
   button(296, 36, ">", function() ed:goFrame(p().frame + 1) end, function() return p().frame < p().nframes end)
   local function cost() return p().w * p().h * #p().layers end
   local function room() return Frames.room(p()) end
-  button(336, 52, "Novo", function() ed:layerOp(Frames.add, cost()) end, room)
-  button(390, 52, "Dupli car", function() ed:layerOp(Frames.duplicate, cost()) end, room)
-  button(444, 52, "Excluir", function()
-    ed:openModal(Modals.confirm(ed, "Excluir o frame " .. p().frame .. "?", function()
+  button(336, 52, T("Novo"), function() ed:layerOp(Frames.add, cost()) end, room)
+  button(390, 52, T("Dupli car"), function() ed:layerOp(Frames.duplicate, cost()) end, room)
+  button(444, 52, T("Excluir"), function()
+    ed:openModal(Modals.confirm(ed, T("Excluir o frame ") .. p().frame .. "?", function()
       ed:layerOp(Frames.delete, cost())
     end))
   end, function() return p().nframes > 1 end)
-  button(498, 50, "Tocar", function() if not ed.drawing then ed:openModal(Preview.new(ed)) end end)
+  button(498, 50, T("Tocar"), function() if not ed.drawing then ed:openModal(Preview.new(ed)) end end)
 
   local group = Buttons.group(list)
   return {

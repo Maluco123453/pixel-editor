@@ -1,3 +1,4 @@
+local T = require("src.i18n")
 local Buttons = require("src.ui.buttons")
 local Modals = require("src.ui.modals")
 
@@ -5,7 +6,7 @@ local Preview = {}
 Preview.MAX_FPS = 30
 
 function Preview.new(ed)
-  local m = Modals.newModal(ed, 100, 8, 600, 344, "Prévia da animação")
+  local m = Modals.newModal(ed, 100, 8, 600, 344, T("Prévia da animação"))
   local p = ed.project
   local images = {}
   for f = 1, p.nframes do images[f] = p:renderFrame(f) end
@@ -29,12 +30,12 @@ function Preview.new(ed)
   local function button(i, label, onTap)
     list[#list + 1] = Buttons.new({ x = 112 + (i - 1) * 96, y = 296, w = 90, h = 46, label = label, onTap = onTap })
   end
-  button(1, function() return m.playing and "Pausar" or "Tocar" end, function() m.playing = not m.playing end)
+  button(1, function() return m.playing and T("Pausar") or T("Tocar") end, function() m.playing = not m.playing end)
   button(2, "Frame <", function() step(-1) end)
   button(3, "Frame >", function() step(1) end)
   button(4, "FPS -", function() fps(-1) end)
   button(5, "FPS +", function() fps(1) end)
-  button(6, "Fechar", function() ed:closeModal() end)
+  button(6, T("Fechar"), function() ed:closeModal() end)
   m.group = Buttons.group(list)
 
   function m:drawContent()
@@ -45,7 +46,7 @@ function Preview.new(ed)
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(images[self.frame], x, y, 0, z, z)
     love.graphics.setColor(Buttons.theme.text)
-    love.graphics.printf("Frame " .. self.frame .. "/" .. p.nframes .. "   -   " .. p.fps .. " FPS", 100, 276, 600, "center")
+    love.graphics.printf(T("Frame ") .. self.frame .. "/" .. p.nframes .. "   -   " .. p.fps .. " FPS", 100, 276, 600, "center")
   end
   return m
 end

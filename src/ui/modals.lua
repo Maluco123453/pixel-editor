@@ -1,3 +1,4 @@
+local T = require("src.i18n")
 local Buttons = require("src.ui.buttons")
 local Project = require("src.data.project")
 
@@ -50,10 +51,10 @@ function Modal:draw()
 end
 
 function Modals.confirm(ed, message, onYes)
-  local m = newModal(ed, 170, 100, 460, 160, "Confirmar")
+  local m = newModal(ed, 170, 100, 460, 160, T("Confirmar"))
   m.group = Buttons.group({
-    Buttons.new({ x = 190, y = 196, w = 200, h = 50, label = "Sim", onTap = function() ed:closeModal(); onYes() end }),
-    Buttons.new({ x = 410, y = 196, w = 200, h = 50, label = "Não", onTap = function() ed:closeModal() end }),
+    Buttons.new({ x = 190, y = 196, w = 200, h = 50, label = T("Sim"), onTap = function() ed:closeModal(); onYes() end }),
+    Buttons.new({ x = 410, y = 196, w = 200, h = 50, label = T("Não"), onTap = function() ed:closeModal() end }),
   })
   function m:drawContent()
     love.graphics.setColor(Buttons.theme.text)
@@ -71,25 +72,26 @@ function Modals.menu(ed)
     return Buttons.new({ x = 135 + col * 180, y = 80 + row * 64, w = 170, h = 54, label = label, onTap = fn })
   end
   m.group = Buttons.group({
-    cell(0, 0, "Novo 16x16", function() ed:requestNew(16) end),
-    cell(1, 0, "Novo 32x32", function() ed:requestNew(32) end),
-    cell(2, 0, "Novo 64x64", function() ed:requestNew(64) end),
-    cell(0, 1, "Salvar", function() ed:closeModal(); ed:save() end),
-    cell(1, 1, "Carregar", function() ed:closeModal(); ed:openModal(Modals.loadList(ed)) end),
-    cell(2, 1, "Exportar PNG", function() ed:closeModal(); ed:openExportDialog() end),
-    cell(0, 2, function() return string.format("Sens. do cursor: %.2gx", ed.sens) end, function() ed:cycleSens() end),
-    cell(1, 2, function() return "Tolerância do balde: " .. ed.tolerance end, function() ed:cycleTolerance() end),
-    cell(2, 2, "Fechar", function() ed:closeModal() end),
-    Buttons.new({ x = 135, y = 272, w = 350, h = 54, label = "Novo com tamanho personalizado",
+    cell(0, 0, T("Novo 16x16"), function() ed:requestNew(16) end),
+    cell(1, 0, T("Novo 32x32"), function() ed:requestNew(32) end),
+    cell(2, 0, T("Novo 64x64"), function() ed:requestNew(64) end),
+    cell(0, 1, T("Salvar"), function() ed:closeModal(); ed:save() end),
+    cell(1, 1, T("Carregar"), function() ed:closeModal(); ed:openModal(Modals.loadList(ed)) end),
+    cell(2, 1, T("Exportar PNG"), function() ed:closeModal(); ed:openExportDialog() end),
+    cell(0, 2, function() return string.format(T("Sens. do cursor: %.2gx"), ed.sens) end, function() ed:cycleSens() end),
+    cell(1, 2, function() return T("Tolerância do balde: ") .. ed.tolerance end, function() ed:cycleTolerance() end),
+    cell(2, 2, T("Fechar"), function() ed:closeModal() end),
+    Buttons.new({ x = 135, y = 272, w = 290, h = 54, label = T("Novo com tamanho personalizado"),
       onTap = function() ed:openNewDialog() end }),
-    Buttons.new({ x = 495, y = 272, w = 170, h = 54, label = "Duplicar projeto",
+    Buttons.new({ x = 431, y = 272, w = 114, h = 54, label = T("Configurações"), onTap = function() ed:openSettings() end }),
+    Buttons.new({ x = 551, y = 272, w = 114, h = 54, label = T("Duplicar projeto"),
       onTap = function() ed:openDuplicateDialog() end }),
   })
   return m
 end
 
 function Modals.toolPicker(ed)
-  local m = newModal(ed, 120, 40, 560, 240, "Formas e seleção")
+  local m = newModal(ed, 120, 40, 560, 240, T("Formas e seleção"))
   m.dismissOutside = true
   local list = {}
   local function cell(label, fn, isActive)
@@ -98,18 +100,18 @@ function Modals.toolPicker(ed)
       label = label, onTap = fn, isActive = isActive })
   end
   for _, name in ipairs({ "line", "rect", "rectfill", "ellipse", "ellipsefill", "select", "move" }) do
-    cell(ed.tools[name].label, function() ed:setTool(name); ed:closeModal() end,
+    cell(T(ed.tools[name].label), function() ed:setTool(name); ed:closeModal() end,
       function() return ed.toolName == name end)
   end
-  cell("Tirar seleção", function() ed.selection = nil; ed:closeModal() end)
-  cell("Fechar", function() ed:closeModal() end)
+  cell(T("Tirar seleção"), function() ed.selection = nil; ed:closeModal() end)
+  cell(T("Fechar"), function() ed:closeModal() end)
   m.group = Buttons.group(list)
   return m
 end
 
 function Modals.loadList(ed)
   local PER = 4
-  local m = newModal(ed, 120, 16, 560, 328, "Carregar projeto")
+  local m = newModal(ed, 120, 16, 560, 328, T("Carregar projeto"))
   m.dismissOutside = true
   m.page = 0
   m.names = Project.list()
@@ -123,18 +125,18 @@ function Modals.loadList(ed)
       if name then
         local y = 52 + (i - 1) * 52
         list[#list + 1] = Buttons.new({ x = 136, y = y, w = 420, h = 46, label = name, onTap = function() ed:requestLoad(name) end })
-        list[#list + 1] = Buttons.new({ x = 564, y = y, w = 100, h = 46, label = "Apagar", onTap = function()
-          ed:openModal(Modals.confirm(ed, 'Apagar "' .. name .. '"?', function()
+        list[#list + 1] = Buttons.new({ x = 564, y = y, w = 100, h = 46, label = T("Apagar"), onTap = function()
+          ed:openModal(Modals.confirm(ed, T('Apagar "') .. name .. '"?', function()
             Project.delete(name)
             ed:openModal(Modals.loadList(ed))
           end))
         end })
       end
     end
-    list[#list + 1] = Buttons.new({ x = 136, y = 272, w = 140, h = 46, label = "Anterior",
+    list[#list + 1] = Buttons.new({ x = 136, y = 272, w = 140, h = 46, label = T("Anterior"),
       isEnabled = function() return self.page > 0 end, onTap = function() self.page = self.page - 1; self:rebuild() end })
-    list[#list + 1] = Buttons.new({ x = 330, y = 272, w = 140, h = 46, label = "Fechar", onTap = function() ed:closeModal() end })
-    list[#list + 1] = Buttons.new({ x = 524, y = 272, w = 140, h = 46, label = "Próxima",
+    list[#list + 1] = Buttons.new({ x = 330, y = 272, w = 140, h = 46, label = T("Fechar"), onTap = function() ed:closeModal() end })
+    list[#list + 1] = Buttons.new({ x = 524, y = 272, w = 140, h = 46, label = T("Próxima"),
       isEnabled = function() return self.page < maxPage end, onTap = function() self.page = self.page + 1; self:rebuild() end })
     self.group = Buttons.group(list)
   end
@@ -142,7 +144,7 @@ function Modals.loadList(ed)
   function m:drawContent()
     love.graphics.setColor(Buttons.theme.textDim)
     if #self.names == 0 then
-      love.graphics.printf("Nenhum projeto salvo.", self.x, 150, self.w, "center")
+      love.graphics.printf(T("Nenhum projeto salvo."), self.x, 150, self.w, "center")
     end
   end
 
@@ -156,7 +158,7 @@ function Modals.colorPicker(ed)
   local KEYS = { "r", "g", "b", "a" }
   local TINT = { { 0.9, 0.25, 0.25 }, { 0.25, 0.8, 0.35 }, { 0.3, 0.5, 0.95 }, { 0.6, 0.6, 0.6 } }
   local orig = { r = ed.color.r, g = ed.color.g, b = ed.color.b, a = ed.color.a }
-  local m = newModal(ed, 100, 16, 600, 328, "Escolher cor (RGB + opacidade)")
+  local m = newModal(ed, 100, 16, 600, 328, T("Escolher cor (RGB + opacidade)"))
 
   local function setChannel(i, v)
     v = math.max(0, math.min(255, math.floor(v + 0.5)))
@@ -172,12 +174,12 @@ function Modals.colorPicker(ed)
     list[#list + 1] = Buttons.new({ x = 128, y = y, w = 36, h = 40, label = "-", onTap = function() setChannel(i, ed.color[KEYS[i]] - 1) end })
     list[#list + 1] = Buttons.new({ x = 496, y = y, w = 36, h = 40, label = "+", onTap = function() setChannel(i, ed.color[KEYS[i]] + 1) end })
   end
-  list[#list + 1] = Buttons.new({ x = 128, y = 272, w = 170, h = 48, label = "Cancelar", onTap = function()
+  list[#list + 1] = Buttons.new({ x = 128, y = 272, w = 170, h = 48, label = T("Cancelar"), onTap = function()
     ed:setColor(orig.r, orig.g, orig.b, orig.a)
     ed:closeModal()
   end })
   list[#list + 1] = Buttons.new({ x = 512, y = 272, w = 170, h = 48, label = "OK", onTap = function() ed:closeModal() end })
-  list[#list + 1] = Buttons.new({ x = 310, y = 272, w = 190, h = 48, label = "Paleta e recentes",
+  list[#list + 1] = Buttons.new({ x = 310, y = 272, w = 190, h = 48, label = T("Paleta e recentes"),
     onTap = function() ed:openColorPanel() end })
   m.group = Buttons.group(list)
 

@@ -1,3 +1,4 @@
+local T = require("src.i18n")
 -- Grava arquivos na pasta pública Downloads (nunca na pasta de save do LÖVE)
 --   Android: MediaStore (via JNI) e, se falhar, gravação direta em /storage/emulated/0/Download
 --   Desktop: ~/Downloads (para testar fora do celular)
@@ -42,12 +43,12 @@ local function writeDirect(dir, base, bytes, method)
   if not f then return nil, tostring(err) end
   local wrote, werr = f:write(bytes)
   f:close()
-  if not wrote then os.remove(path) return nil, "falha ao gravar: " .. tostring(werr) end
+  if not wrote then os.remove(path) return nil, T("falha ao gravar: ") .. tostring(werr) end
   local rf = io.open(path, "rb")
-  if not rf then return nil, "arquivo não pôde ser relido após gravar" end
+  if not rf then return nil, T("arquivo não pôde ser relido após gravar") end
   local size = rf:seek("end")
   rf:close()
-  if size ~= #bytes then return nil, "tamanho gravado diferente do esperado" end
+  if size ~= #bytes then return nil, T("tamanho gravado diferente do esperado") end
   return { name = name, location = path, path = path, method = method, verified = true }
 end
 
@@ -78,7 +79,7 @@ function Downloads.save(base, bytes)
   end
 
   local dir = desktopDir()
-  if not dir then return false, "pasta Downloads não encontrada" end
+  if not dir then return false, T("pasta Downloads não encontrada") end
   local info, err = writeDirect(dir, base, bytes, "desktop")
   if info then return true, info end
   return false, tostring(err)

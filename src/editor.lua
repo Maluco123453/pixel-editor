@@ -1,3 +1,5 @@
+local T = require("src.i18n")
+local Settings = require("src.ui.settings")
 local Screen = require("src.screen")
 local Project = require("src.data.project")
 local History = require("src.data.history")
@@ -74,35 +76,92 @@ function Editor.new()
   self.touches = {}
   self.toastText, self.toastTime = nil, 0
 
-  self:newProject(32, 32)
+  self.settings = {}
+  for k, v in (love.filesystem.read("config.txt") or ""):gmatch("(%a+)=(%a+)") do self.settings[k] = v end
+  T.lang = self.settings.lang or "pt"
+  self.touchDraw = self.settings.input == "touch"
 
+  self:newProject(32, 32)
+  self:buildWidgets()
+  if not (self.settings.lang and self.settings.input) then Settings.firstRun(self) end
+  return self
+end
+
+function Editor:configure(key, value)
+  self:endDraw()
+  self.settings[key] = value
+  local out = {}
+  for k, v in pairs(self.settings) do out[#out + 1] = k .. "=" .. v end
+  love.filesystem.write("config.txt", table.concat(out, "\n"))
+  T.lang = self.settings.lang or "pt"
+  self.touchDraw = self.settings.input == "touch"
+  self.panMode = false
+  self:buildWidgets()
+end
+
+-- Refeito ao mudar idioma ou modo: os rótulos e a coluna direita dependem deles
+function Editor:buildWidgets()
+  local L = Editor.layout
+  local touch, v = self.touchDraw, L.view
+  local function button(x, y, w, h, label, onTap, isActive)
+    return Buttons.group({ Buttons.new({ x = x, y = y, w = w, h = h, label = label, onTap = onTap, isActive = isActive }) })
+  end
+  local layers = function() return T("Camadas ") .. self.project.active .. "/" .. #self.project.layers end
+  local openLayers = function() if not self.drawing then self:openModal(LayersPanel.new(self)) end end
+  local frames = function() return T("Frame ") .. self.project.frame .. "/" .. self.project.nframes end
+  local toggle = function() self:toggleTimeline() end
+  local open = function() return self.timeline end
   -- ordem = prioridade do toque
-  self.widgets = {
+  local list = {
     Toolbar.new(self, L.toolbar),
     Palette.new(self, L.palette),
     Panels.controlBar(self, L.controls),
-    Panels.trackpad(self, L.trackpad),
-    Panels.drawPad(self, L.drawpad),
-    Buttons.group({ Buttons.new({
-      x = L.view.x + L.view.w - 76, y = L.view.y + 4, w = 72, h = 40,
-      label = function() return "Camadas " .. self.project.active .. "/" .. #self.project.layers end,
-      onTap = function() if not self.drawing then self:openModal(LayersPanel.new(self)) end end,
-    }) }),
-    Buttons.group({ Buttons.new({
-      x = L.view.x + 4, y = L.view.y + 4, w = 72, h = 40,
-      label = function() return "Frame " .. self.project.frame .. "/" .. self.project.nframes end,
-      onTap = function() self:toggleTimeline() end,
-      isActive = function() return self.timeline end,
-    }) }),
-    Timeline.new(self),
-    Buttons.group({ setmetatable({ contains = function(_, x, y)
-      local v = self.view
-      return x >= v.x and x < v.x + 160 and y >= v.y + v.h - 40 and y < v.y + v.h
-    end, enabled = function() return true end, draw = function() end,
-    onTap = function() if not self.drawing then self:openViewDialog() end end }, {}) }),
-    Panels.canvasTouch(self, self.view),
   }
-  return self
+  local function add(w) list[#list + 1] = w end
+  if touch then
+    add(button(552, 140, 118, 56, layers, openLayers))
+    add(button(678, 140, 118, 56, frames, toggle, open))
+    add(button(552, 204, 244, 56, T("Zoom e fundo"), function() self:openViewDialog() end))
+  else
+    add(Panels.trackpad(self, L.trackpad))
+    add(Panels.drawPad(self, L.drawpad))
+    add(button(v.x + v.w - 76, v.y + 4, 72, 40, layers, openLayers))
+    add(button(v.x + 4, v.y + 4, 72, 40, frames, toggle, open))
+  end
+  add(Timeline.new(self))
+  if not touch then
+    add(Buttons.group({ setmetatable({ contains = function(_, x, y)
+      local view = self.view
+      return x >= view.x and x < view.x + 160 and y >= view.y + view.h - 40 and y < view.y + view.h
+    end, enabled = function() return true end, draw = function() end,
+    onTap = function() if not self.drawing then self:openViewDialog() end end }, {}) }))
+  end
+  add(Panels.canvasTouch(self, self.view))
+  self.widgets = list
+end
+
+function Editor:imagePos(x, y)
+  local sx, sy = self.view:toScreen(0, 0)
+  return (x - sx) / self.view.zoom, (y - sy) / self.view.zoom
+end
+
+function Editor:cursorTo(x, y)
+  local ix, iy = self:imagePos(x, y)
+  local ox, oy = self.cursor:pixel()
+  self.cursor.x = math.max(0, math.min(self.project.w - 0.001, ix))
+  self.cursor.y = math.max(0, math.min(self.project.h - 0.001, iy))
+  local nx, ny = self.cursor:pixel()
+  local t = self.activeTool
+  if self.drawing and t.move and (nx ~= ox or ny ~= oy) then t.move(self, ox, oy, nx, ny) end
+end
+
+-- Um segundo dedo (pinça) descarta o traço que o primeiro começou
+function Editor:cancelDraw()
+  if not self.drawing then return end
+  self.history:rollback(self.project)
+  self.history.cur = nil
+  self.drawing, self.activeTool, self.shape, self.float = false, nil, nil, nil
+  self.selection = self.keptSelection
 end
 
 function Editor:setProject(p)
@@ -124,10 +183,10 @@ function Editor:requestNew(w, h)
   self:closeModal()
   local function go()
     self:newProject(w, h)
-    self:toast("Novo projeto " .. w .. "x" .. h)
+    self:toast(T("Novo projeto ") .. w .. "x" .. h)
   end
   if self.modified then
-    self:openModal(Modals.confirm(self, "Descartar as alterações não salvas?", go))
+    self:openModal(Modals.confirm(self, T("Descartar as alterações não salvas?"), go))
   else
     go()
   end
@@ -139,13 +198,13 @@ function Editor:requestLoad(name)
     local p, err = Project.load(name)
     if p then
       self:setProject(p)
-      self:toast("Projeto carregado: " .. name)
+      self:toast(T("Projeto carregado: ") .. name)
     else
-      self:toast("Erro ao carregar: " .. tostring(err))
+      self:toast(T("Erro ao carregar: ") .. T(tostring(err)))
     end
   end
   if self.modified then
-    self:openModal(Modals.confirm(self, "Descartar as alterações não salvas?", go))
+    self:openModal(Modals.confirm(self, T("Descartar as alterações não salvas?"), go))
   else
     go()
   end
@@ -155,19 +214,19 @@ function Editor:save()
   local ok, err = self.project:save()
   if ok then
     self.modified = false
-    self:toast("Projeto salvo: " .. self.project.name)
+    self:toast(T("Projeto salvo: ") .. self.project.name)
   else
-    self:toast("Erro ao salvar: " .. tostring(err))
+    self:toast(T("Erro ao salvar: ") .. T(tostring(err)))
   end
 end
 
 function Editor:openExportDialog()
   self:openModal(NameDialog.new(self, {
-    title = "Exportar PNG para Downloads",
+    title = T("Exportar PNG para Downloads"),
     initial = Names.sanitize(self.project.name),
     suffix = ".png",
-    hint = function(name) return "Será salvo em Downloads como " .. (name ~= "" and name or "...") .. ".png (sem sobrescrever)" end,
-    confirmLabel = "Exportar",
+    hint = function(name) return T("Será salvo em Downloads como ") .. (name ~= "" and name or "...") .. T(".png (sem sobrescrever)") end,
+    confirmLabel = T("Exportar"),
     onConfirm = function(name) self:exportPNG(name) end,
   }))
 end
@@ -178,12 +237,12 @@ function Editor:exportPNG(name)
   if ok then
     local where = info.path or info.location
     if info.verified then
-      self:toast("PNG salvo em Downloads: " .. info.name .. "\n" .. where, 6)
+      self:toast(T("PNG salvo em Downloads: ") .. info.name .. "\n" .. where, 6)
     else
-      self:toast("PNG enviado para Downloads como " .. info.name .. ", mas o Android não confirmou a gravação.", 6)
+      self:toast(T("PNG enviado para Downloads como ") .. info.name .. T(", mas o Android não confirmou a gravação."), 6)
     end
   else
-    self:toast("Falha ao exportar. Nenhum arquivo foi salvo em Downloads.\n" .. tostring(info), 8)
+    self:toast(T("Falha ao exportar. Nenhum arquivo foi salvo em Downloads.\n") .. T(tostring(info)), 8)
   end
   return ok, info
 end
@@ -296,10 +355,11 @@ function Editor:startDraw()
   if self.drawing or self.modal then return end
   local t = self:tool()
   if t.name ~= "eyedropper" and not t.readOnly and not self.project.layers[self.project.active].visible then
-    self:toast("Camada oculta: torne-a visível para desenhar")
+    self:toast(T("Camada oculta: torne-a visível para desenhar"))
     return
   end
   self.drawing, self.activeTool = true, t
+  self.keptSelection = self.selection
   if t.usesColor then self:useColor() end
   local x, y = self.cursor:pixel()
   t.press(self, x, y)
@@ -317,6 +377,7 @@ function Editor:closeModal() self.modal = nil end
 function Editor:openMenu() self:openModal(Modals.menu(self)) end
 function Editor:openNewDialog() self:openModal(NewDialog.new(self)) end
 function Editor:openToolPicker() self:openModal(Modals.toolPicker(self)) end
+function Editor:openSettings() self:openModal(Settings.new(self)) end
 function Editor:openColorPanel() self:openModal(ColorPanel.new(self)) end
 function Editor:openViewDialog() self:openModal(ViewDialog.new(self)) end
 
@@ -331,7 +392,7 @@ end
 -- Grava uma cópia com nome novo (nunca sobrescreve) e passa a editar a cópia
 function Editor:openDuplicateDialog()
   self:openModal(NameDialog.new(self, {
-    title = "Duplicar projeto", initial = Names.sanitize(self.project.name .. "_copia"), confirmLabel = "Duplicar",
+    title = T("Duplicar projeto"), initial = Names.sanitize(self.project.name .. T("_copia")), confirmLabel = T("Duplicar"),
     onConfirm = function(name)
       local taken = {}
       for _, n in ipairs(Project.list()) do taken[n] = true end
@@ -340,10 +401,10 @@ function Editor:openDuplicateDialog()
       local ok, err = self.project:save()
       if ok then
         self.modified = false
-        self:toast("Agora editando a cópia: " .. self.project.name)
+        self:toast(T("Agora editando a cópia: ") .. self.project.name)
       else
         self.project.name = original
-        self:toast("Erro ao duplicar: " .. tostring(err))
+        self:toast(T("Erro ao duplicar: ") .. T(tostring(err)))
       end
     end,
   }))
@@ -362,7 +423,7 @@ end
 function Editor:keypressed(key)
   if self.modal and self.modal.onKey and self.modal:onKey(key) then return end
   if key == "escape" then
-    if self.modal then self:closeModal() else self:openMenu() end
+    if not self.modal then self:openMenu() elseif not self.modal.locked then self:closeModal() end
   end
 end
 
@@ -421,7 +482,7 @@ function Editor:drawStatus()
     love.graphics.setColor(0, 0, 0, 0.7)
     love.graphics.rectangle("fill", v.x + w + 8, v.y + v.h - 22, 80, 18, 4, 4)
     love.graphics.setColor(Buttons.theme.action)
-    love.graphics.print("* não salvo", v.x + w + 14, v.y + v.h - 20)
+    love.graphics.print(T("* não salvo"), v.x + w + 14, v.y + v.h - 20)
   end
 end
 
@@ -470,7 +531,7 @@ function Editor:draw()
   end
   self.view:draw(self.gridOn, function()
     self:drawOverlay()
-    self.cursor:draw(self.view, preview)
+    if not self.touchDraw then self.cursor:draw(self.view, preview) end
   end)
   self:drawStatus()
 
@@ -478,7 +539,11 @@ function Editor:draw()
   -- o cursor não pode sumir embaixo do botões sobre o canvas
   local cx, cy = self.view:toScreen(self.cursor.x, self.cursor.y)
   local v = self.view
-  if (cx > v.x + v.w - 80 or cx < v.x + 80) and cy < v.y + 48 then self.cursor:draw(v) end
+  if (cx > v.x + v.w - 80 or cx < v.x + 80) and cy < v.y + 48 and not self.touchDraw then self.cursor:draw(v) end
+  if self.touchDraw then
+    love.graphics.setColor(Buttons.theme.textDim)
+    love.graphics.printf(T("1 dedo desenha. 2 dedos movem e dão zoom."), 552, 280, 244, "center")
+  end
   self:drawToast()
   if self.modal then self.modal:draw() end
 end

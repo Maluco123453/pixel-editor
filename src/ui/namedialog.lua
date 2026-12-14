@@ -1,3 +1,4 @@
+local T = require("src.i18n")
 local Buttons = require("src.ui.buttons")
 local Modals = require("src.ui.modals")
 local Names = require("src.export.names")
@@ -28,7 +29,7 @@ function NameDialog.new(ed, opts)
   end
   function m:confirm()
     local name = Names.sanitize(self.text)
-    if name == "" then self.warn = "Digite um nome para o arquivo." return end
+    if name == "" then self.warn = T("Digite um nome para o arquivo.") return end
     ed:closeModal()
     opts.onConfirm(name)
   end
@@ -48,14 +49,14 @@ function NameDialog.new(ed, opts)
     end
   end
   key(0, 3, "Aa", function() m.shift = not m.shift end, function() return m.shift end)
-  key(9, 3, "Apagar", function() m:backspace() end)
+  key(9, 3, T("Apagar"), function() m:backspace() end)
 
   local function wide(x, w, label, onTap)
     list[#list + 1] = Buttons.new({ x = x, y = 292, w = w, h = 44, label = label, onTap = onTap })
   end
-  wide(23, 150, "Cancelar", function() ed:closeModal() end)
-  wide(183, 150, "Limpar", function() m.text = "" end)
-  wide(343, 200, opts.resetLabel or "Nome do projeto", function() m.text = Names.sanitize(opts.initial or "") end)
+  wide(23, 150, T("Cancelar"), function() ed:closeModal() end)
+  wide(183, 150, T("Limpar"), function() m.text = "" end)
+  wide(343, 200, opts.resetLabel or T("Nome do projeto"), function() m.text = Names.sanitize(opts.initial or "") end)
   wide(553, 224, opts.confirmLabel or "OK", function() m:confirm() end)
   m.group = Buttons.group(list)
 

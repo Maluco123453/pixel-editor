@@ -1,3 +1,4 @@
+local T = require("src.i18n")
 local Names = require("src.export.names")
 local Downloads = require("src.export.downloads")
 
@@ -17,7 +18,7 @@ function PNG.export(project, name)
 
   local ok, bytes = pcall(PNG.encode, project)
   if not ok or type(bytes) ~= "string" or bytes:sub(1, 8) ~= SIGNATURE then
-    return false, "falha ao codificar o PNG"
+    return false, T("falha ao codificar o PNG")
   end
   return Downloads.save(base, bytes)
 end

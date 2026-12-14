@@ -12,6 +12,7 @@ local function check(name, cond, extra)
 end
 
 Screen.update()
+love.filesystem.write("config.txt", "lang=pt\ninput=cursor")
 local ed = Editor.new()
 local function frame() ed:update(0.016); ed:draw() end
 local function tap(x, y, id) id = id or "t"; ed:touchpressed(id, x, y); ed:touchreleased(id, x, y) end
@@ -666,6 +667,43 @@ ed:save(); local original = P.name; ed:setColor(9, 9, 9, 255); ed:startDraw(); e
 ed:openMenu(); tap(580, 299); tap(573, 312)
 check("duplica sem alterar o original", P.name == original .. "_copia" and not ed.modified
   and Project.load(original):getPixel(8, 8) == Project.pack(10, 20, 30, 128) and Project.load(P.name):getPixel(8, 8) == Project.pack(9, 9, 9, 255))
+
+print("== Idioma e toque")
+local T = require("src.i18n")
+love.filesystem.remove("config.txt")
+ed = Editor.new(); frame()
+check("primeiro uso pede idioma", ed.modal and ed.modal.title == "Idioma / Language")
+ed:keypressed("escape"); check("escolha não pode ser pulada", ed.modal ~= nil)
+tap(400, 215); frame()
+check("depois do idioma vem o modo", T.lang == "en" and ed.modal.title == "How do you want to draw?" and ed.project.layers[1].name == "Layer_1")
+tap(400, 205); frame()
+check("modo toque escolhido", ed.touchDraw and ed.modal == nil)
+ed = Editor.new(); check("escolhas persistem", ed.modal == nil and ed.touchDraw and T.lang == "en")
+local function sc(x, y) return ed.view:toScreen(x + 0.5, y + 0.5) end
+local function px(x, y) return ed.project:getPixel(x, y) end
+ed:touchpressed("a", sc(2, 2)); ed:touchmoved("a", sc(9, 2)); ed:touchreleased("a", sc(9, 2))
+check("dedo desenha o traço", px(2, 2) ~= 0 and px(6, 2) ~= 0 and px(9, 2) ~= 0)
+local undos = #ed.history.undoStack
+ed:touchpressed("a", sc(4, 8)); ed:touchpressed("b", sc(12, 12))
+ed:touchreleased("a", sc(4, 8)); ed:touchreleased("b", sc(12, 12))
+check("pinça cancela o traço", px(4, 8) == 0 and #ed.history.undoStack == undos)
+for _ = 1, 8 do ed:zoom(1) end
+local ox = ed.view.ox
+ed:touchpressed("a", 200, 150); ed:touchpressed("b", 260, 150)
+ed:touchmoved("a", 230, 150); ed:touchmoved("b", 290, 150)
+ed:touchreleased("a", 230, 150); ed:touchreleased("b", 290, 150)
+check("dois dedos movem a tela", ed.view.ox ~= ox)
+ed.view:fit()
+ed:setTool("bucket")
+ed:touchpressed("a", sc(0, 0)); check("balde espera soltar", px(0, 0) == 0)
+ed:touchreleased("a", sc(0, 0)); check("balde age ao soltar", px(0, 0) ~= 0)
+ed.modified = false; tap(30, 327); tap(488, 299); frame()
+check("configurações no menu", ed.modal and ed.modal.title == "Settings")
+tap(400, 195); tap(400, 127); frame()
+check("volta para cursor e português", not ed.touchDraw and T.lang == "pt" and ed.modal.title == "Configurações")
+ed:closeModal(); ed:setTool("pencil"); ed:newProject(16, 16)
+ed:touchpressed("a", sc(3, 3)); ed:touchreleased("a", sc(3, 3))
+check("no modo cursor o dedo não pinta", px(3, 3) == 0)
 
 print(string.format("\n%d ok, %d falhas", passed, failed))
 if failed > 0 then error("testes falharam") end

@@ -1,3 +1,4 @@
+local T = require("src.i18n")
 -- Operações de camadas. Regra: nunca alterar uma tabela de pixels existente aqui
 -- (o histórico guarda referências a elas); mesclar/duplicar criam tabelas novas.
 local Project = require("src.data.project")
@@ -10,7 +11,7 @@ end
 function Layers.add(p)
   if not Layers.room(p) then return false end
   p.serial = p.serial + 1
-  table.insert(p.layers, p.active + 1, Project.newLayer("Camada_" .. p.serial, p.w * p.h, p.nframes))
+  table.insert(p.layers, p.active + 1, Project.newLayer(T("Camada_") .. p.serial, p.w * p.h, p.nframes))
   p.active = p.active + 1
 end
 
@@ -19,7 +20,7 @@ function Layers.duplicate(p)
   local src, cels = p.layers[p.active], {}
   for f = 1, p.nframes do cels[f] = Project.copyPixels(src.cels[f]) end
   table.insert(p.layers, p.active + 1,
-    { name = (src.name .. "_copia"):sub(1, 48), visible = src.visible, opacity = src.opacity, cels = cels })
+    { name = (src.name .. T("_copia")):sub(1, 48), visible = src.visible, opacity = src.opacity, cels = cels })
   p.active = p.active + 1
 end
 

@@ -1,3 +1,4 @@
+local T = require("src.i18n")
 local Drawing = require("src.canvas.drawing")
 
 local Select = { name = "select", label = "Seleção", action = "SELECIONAR", readOnly = true }
@@ -17,7 +18,7 @@ local Move = { name = "move", label = "Mover sel.", action = "MOVER SELEÇÃO" }
 
 function Move.press(ed, x, y)
   local s, p = ed.selection, ed.project
-  if not s then ed:toast("Selecione uma área primeiro") return end
+  if not s then ed:toast(T("Selecione uma área primeiro")) return end
   local px = {}
   for j = 0, s.h - 1 do
     for i = 0, s.w - 1 do px[j * s.w + i + 1] = p:getPixel(s.x + i, s.y + j) end

@@ -1,3 +1,4 @@
+local T = require("src.i18n")
 local Buttons = require("src.ui.buttons")
 
 local Panels = {}
@@ -12,9 +13,9 @@ function Panels.controlBar(ed, r)
   return Buttons.group({
     b(1, "Zoom -", function() ed:zoom(-1) end),
     b(2, "Zoom +", function() ed:zoom(1) end),
-    b(3, "Ajustar", function() ed.view:fit() end),
-    b(4, "Mover", function() ed.panMode = not ed.panMode end, function() return ed.panMode end),
-    b(5, "Grade", function() ed.gridOn = not ed.gridOn end, function() return ed.gridOn end),
+    b(3, T("Ajustar"), function() ed.view:fit() end),
+    b(4, T("Mover"), function() ed.panMode = not ed.panMode end, function() return ed.panMode end),
+    b(5, T("Grade"), function() ed.gridOn = not ed.gridOn end, function() return ed.gridOn end),
   })
 end
 
@@ -75,7 +76,7 @@ function Trackpad:draw()
   love.graphics.setLineWidth(1)
   love.graphics.setFont(Buttons.font)
   love.graphics.setColor(c[1], c[2], c[3], 0.9)
-  love.graphics.printf(self.ed.panMode and "TRACKPAD - MOVE A TELA" or "TRACKPAD - MOVE O CURSOR",
+  love.graphics.printf(self.ed.panMode and T("TRACKPAD - MOVE A TELA") or T("TRACKPAD - MOVE O CURSOR"),
     r.x, r.y + 6, r.w, "center")
 end
 
@@ -113,11 +114,11 @@ function DrawPad:draw()
   love.graphics.setLineWidth(1)
   love.graphics.setFont(self.ed.fontBig)
   love.graphics.setColor(1, 1, 1, 1)
-  local label = ACTION_LABEL[self.ed.toolName] or self.ed:tool().action or "AGIR"
+  local label = T(ACTION_LABEL[self.ed.toolName] or self.ed:tool().action or T("AGIR"))
   love.graphics.printf(label, r.x, r.y + r.h / 2 - 16, r.w, "center")
   love.graphics.setFont(Buttons.font)
   love.graphics.setColor(1, 1, 1, 0.8)
-  love.graphics.printf("age na posição do cursor", r.x, r.y + r.h / 2 + 6, r.w, "center")
+  love.graphics.printf(T("age na posição do cursor"), r.x, r.y + r.h / 2 + 6, r.w, "center")
 end
 
 -- Toque direto no canvas: 1 dedo = mover a visão; 2 dedos = pinça (zoom)
@@ -134,16 +135,41 @@ function CanvasTouch:press(id, x, y)
   self.pts[id] = { x = x, y = y }
   self.count = self.count + 1
   self.pinch = nil
+  local ed = self.ed
+  if ed.touchDraw then
+    if self.count > 1 then
+      ed:cancelDraw()
+      self.finger = nil
+    elseif not ed.panMode then
+      self:begin(id, x, y)
+    end
+  end
   return true
+end
+
+-- Balde e conta-gotas agem só ao soltar, para uma pinça não disparar sem querer
+function CanvasTouch:begin(id, x, y)
+  local ed = self.ed
+  local ix, iy = ed:imagePos(x, y)
+  if not ed.project:inBounds(math.floor(ix), math.floor(iy)) then return end
+  local instant = ed.toolName == "bucket" or ed.toolName == "eyedropper"
+  self.finger, self.instant = id, instant
+  ed:cursorTo(x, y)
+  if not instant then ed:startDraw() end
 end
 
 function CanvasTouch:move(id, x, y, dx, dy)
   local p = self.pts[id]
   if not p then return end
   p.x, p.y = x, y
+  if self.finger == id then
+    self.ed:cursorTo(x, y)
+    return
+  end
   if self.count == 1 then
     self.view:pan(dx, dy)
   elseif self.count >= 2 then
+    if self.ed.touchDraw then self.view:pan(dx / 2, dy / 2) end
     local a, b
     for _, q in pairs(self.pts) do
       if not a then a = q elseif not b then b = q end
@@ -163,6 +189,11 @@ end
 
 function CanvasTouch:release(id)
   if not self.pts[id] then return end
+  if self.finger == id then
+    if self.instant then self.ed:startDraw() end
+    self.ed:endDraw()
+    self.finger = nil
+  end
   self.pts[id] = nil
   self.count = self.count - 1
   self.pinch = nil

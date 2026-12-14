@@ -1,3 +1,4 @@
+local T = require("src.i18n")
 local Project = {}
 Project.__index = Project
 
@@ -28,8 +29,8 @@ function Project.new(w, h)
   assert(Project.validSize(w, h), "resolução inválida")
   local self = setmetatable({}, Project)
   self.w, self.h = w, h
-  self.name = os.date("projeto_%Y%m%d_%H%M%S")
-  self.layers = { Project.newLayer("Camada_1", w * h) }
+  self.name = os.date(T("projeto_%Y%m%d_%H%M%S"))
+  self.layers = { Project.newLayer(T("Camada_1"), w * h) }
   self.active, self.serial = 1, 1
   self.frame, self.nframes, self.fps = 1, 1, 8
   self:selectActive()
@@ -178,7 +179,7 @@ end
 -- Lê PXE3 e os formatos antigos PXE2 (um frame) e PXE1 (uma camada)
 function Project.load(name)
   local data = love.filesystem.read(DIR .. "/" .. name .. ".pxe")
-  if not data then return nil, "arquivo não encontrado" end
+  if not data then return nil, T("arquivo não encontrado") end
   local version = data:match("^PXE([123]) ")
   local head, pos = data:match("^PXE%d ([%d ]+)\n()")
   local v = {}
@@ -188,19 +189,19 @@ function Project.load(name)
   if not version or #v ~= ({ ["1"] = 2, ["2"] = 4, ["3"] = 7 })[version] or not Project.validSize(w, h)
     or n < 1 or n > 16 or active < 1 or active > n or nf < 1 or frame < 1 or frame > nf
     or fps < 1 or fps > 30 or not Project.fits(w, h, n, nf) then
-    return nil, "formato inválido"
+    return nil, T("formato inválido")
   end
   local p = Project.new(w, h)
   p.name, p.layers, p.nframes, p.frame, p.fps = name, {}, nf, frame, fps
   for k = 1, n do
-    local l = Project.newLayer("Camada_1", w * h, nf)
+    local l = Project.newLayer(T("Camada_1"), w * h, nf)
     if version ~= "1" then
       local lname, vis, op, nextPos = data:match("^([%w_%-]+) ([01]) (%d+)\n()", pos)
-      if not lname or tonumber(op) > 100 then return nil, "formato inválido" end
+      if not lname or tonumber(op) > 100 then return nil, T("formato inválido") end
       l.name, l.visible, l.opacity, pos = lname, vis == "1", tonumber(op), nextPos
     end
     for f = 1, nf do
-      if #data - pos + 1 < w * h * 4 then return nil, "arquivo incompleto" end
+      if #data - pos + 1 < w * h * 4 then return nil, T("arquivo incompleto") end
       for i = 1, w * h do
         local r, g, b, a = data:byte(pos, pos + 3)
         if a > 0 then l.cels[f][i] = Project.pack(r, g, b, a) end
@@ -208,7 +209,7 @@ function Project.load(name)
       end
     end
     p.layers[k] = l
-    p.serial = math.max(p.serial, k, tonumber(l.name:match("^Camada_(%d+)")) or 0)
+    p.serial = math.max(p.serial, k, tonumber(l.name:match("^%a+_(%d+)")) or 0)
   end
   p.active = active
   p:selectActive()
