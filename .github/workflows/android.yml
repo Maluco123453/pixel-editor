@@ -1,0 +1,42 @@
+name: Build Pixel Editor APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Package game
+        run: zip -r game.love conf.lua main.lua src
+
+      - name: Build APK
+        uses: love-actions/love-actions-android@v2
+        with:
+          app-name: "Pixel Editor"
+          bundle-id: "com.maluco123453.pixeleditor"
+          love-ref: "11.5"
+          love-package: "./game.love"
+          resource-path: "./assets/android/res"
+          icon-specifier: "@drawable/icon"
+          needs-microphone: "false"
+          product-name: "pixel-editor"
+          version-string: "1.0.0"
+          version-code: 1
+          output-folder: "./dist"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pixel-Editor-APK
+          path: dist/*.apk
+          if-no-files-found: error
