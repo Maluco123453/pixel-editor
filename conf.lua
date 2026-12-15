@@ -7,7 +7,7 @@ function love.conf(t)
   t.window.title = "Pixel Art Editor"
   t.window.width = 800
   t.window.height = 360
-  t.window.resizable = true
+  t.window.resizable = false
   t.window.vsync = 1
   t.window.highdpi = false
 
