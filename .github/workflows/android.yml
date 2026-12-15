@@ -33,6 +33,10 @@ jobs:
           version-string: "0.2.0"
           version-code: 2
           output-folder: "./dist"
+          keystore-alias: ${{ secrets.KEYSTORE_ALIAS }}
+          keystore-base64: ${{ secrets.KEYSTORE_BASE64 }}
+          keystore-key-password: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+          keystore-store-password: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
