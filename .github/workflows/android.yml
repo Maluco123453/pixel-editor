@@ -30,8 +30,8 @@ jobs:
           icon-specifier: "@drawable/icon"
           needs-microphone: "false"
           product-name: "pixel-editor"
-          version-string: "1.0.0"
-          version-code: 1
+          version-string: "0.2.0"
+          version-code: 2
           output-folder: "./dist"
 
       - name: Upload APK
