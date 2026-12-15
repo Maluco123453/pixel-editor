@@ -1,4 +1,4 @@
-Pixel Editor
+# Pixel Editor
 
 A mobile-focused pixel art editor built with Lua and LÖVE 2D.
 
@@ -6,7 +6,7 @@ Pixel Editor is an Android-oriented pixel art editor designed to make pixel art 
 
 The project explores how far LÖVE 2D can be used beyond traditional game development, bringing drawing tools, layers, animation and project management into a mobile application.
 
-Features
+## Features
 
 - Multiple layers
 - Frame-based animation timeline
@@ -33,22 +33,20 @@ Pixel Editor explores two different approaches to touchscreen drawing:
 
 Both approaches are intended to give users more flexibility when working on a touchscreen.
 
-Built With
+## Built With
 
 - "Lua" (https://www.lua.org/)
 - "LÖVE 2D 11.5" (https://love2d.org/)
 - Android
 
-Project Status
+## Project Status
 
 Pixel Editor is currently under development.
 
 The interface, touch interactions and English localization are still being refined. Some features may change as development progresses.
 
-Goals
+## Goals
 
 The main goal is to create a practical pixel art editor specifically designed for Android, while exploring the possibilities of using LÖVE 2D to build software beyond traditional games.
 
-License
-
-This project is licensed under the "MIT License" (LICENSE).
+#### This project is licensed under the "MIT License" (LICENSE).
