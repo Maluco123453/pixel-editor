@@ -15,7 +15,7 @@ The project explores how far LÖVE 2D can be used beyond traditional game develo
 - Selection tools
 - Bucket fill, eraser and color picker
 - Undo and redo
-- Custom canvas dimensions (up to 256×256)
+- Custom canvas dimensions (up to 512×512)
 - Color palettes
 - Zoom and canvas navigation
 - PNG export
